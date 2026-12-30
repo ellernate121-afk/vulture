@@ -22,6 +22,8 @@ PARTS = {
     "conversation": ["conversation_cornell.txt", "conversation_extra.txt"],
     "persona": ["persona.txt"],
     "flex": ["flex.txt"],
+    "character": ["character.txt"],
+    "transcripts": ["transcripts.txt"],
     "knowledge": ["knowledge.txt"],
     "math": ["math.txt"],
     "qa": ["qa.txt"],
