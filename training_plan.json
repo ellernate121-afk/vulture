@@ -1,6 +1,6 @@
 {
   "enabled": true,
-  "note": "Vulture long training plan. The loop moves to the next stage when a stage reaches target_tokens. mix is the base percent per skill. Each job runs sessions short focused sessions (session_minutes each) with a skill focus mix, then evaluates and exports. corpus_mb is the mixed corpus size for the whole job. b2 target lowered to 250M so b3 starts sooner. Every stage now trains 5 hours per job (5 sessions x 60 min).",
+  "note": "Vulture long training plan. The loop moves to the next stage when a stage reaches target_tokens. mix is the base percent per skill. Each job runs sessions short focused sessions (session_minutes each) with a skill focus mix, then evaluates and exports. corpus_mb is the mixed corpus size for the whole job. b2 target lowered to 250M so b3 starts sooner. Every stage now trains 5 hours per job (5 sessions x 60 min). Param ladder: b1 10M, b2 30M, b3 105M, b4 296M, b5 486M, b6 713M, b7 1.02B. character = c.ai-style everyday character chats (persona colours the voice, not the topic); transcripts = video/TED/podcast transcripts.",
   "stages": [
     {
       "name": "b1",
@@ -14,12 +14,14 @@
       "session_minutes": 60,
       "corpus_mb": 300,
       "mix": {
-        "language": 22,
-        "conversation": 30,
-        "persona": 14,
-        "flex": 16,
-        "knowledge": 10,
-        "math": 8
+        "language": 18,
+        "conversation": 26,
+        "persona": 10,
+        "flex": 12,
+        "character": 14,
+        "transcripts": 10,
+        "knowledge": 6,
+        "math": 4
       }
     },
     {
@@ -34,14 +36,16 @@
       "session_minutes": 60,
       "corpus_mb": 600,
       "mix": {
-        "language": 14,
-        "conversation": 30,
-        "persona": 10,
-        "flex": 14,
-        "knowledge": 13,
-        "math": 10,
-        "qa": 6,
-        "selftrain": 3
+        "language": 12,
+        "conversation": 27,
+        "persona": 8,
+        "flex": 12,
+        "character": 14,
+        "transcripts": 10,
+        "knowledge": 9,
+        "math": 5,
+        "qa": 2,
+        "selftrain": 1
       }
     },
     {
@@ -56,14 +60,16 @@
       "session_minutes": 60,
       "corpus_mb": 600,
       "mix": {
-        "language": 10,
-        "conversation": 32,
-        "persona": 11,
-        "flex": 14,
-        "knowledge": 17,
-        "math": 10,
-        "qa": 4,
-        "selftrain": 2
+        "language": 9,
+        "conversation": 28,
+        "persona": 8,
+        "flex": 12,
+        "character": 14,
+        "transcripts": 11,
+        "knowledge": 11,
+        "math": 5,
+        "qa": 1,
+        "selftrain": 1
       }
     },
     {
@@ -78,36 +84,88 @@
       "session_minutes": 60,
       "corpus_mb": 900,
       "mix": {
-        "language": 8,
-        "conversation": 32,
-        "persona": 11,
-        "flex": 14,
-        "knowledge": 19,
-        "math": 10,
-        "qa": 4,
-        "selftrain": 2
+        "language": 7,
+        "conversation": 28,
+        "persona": 8,
+        "flex": 12,
+        "character": 14,
+        "transcripts": 12,
+        "knowledge": 13,
+        "math": 4,
+        "qa": 1,
+        "selftrain": 1
       }
     },
     {
       "name": "b5",
       "init": "b4",
-      "target_tokens": 10000000000,
+      "target_tokens": 6000000000,
       "steps": 3600,
       "batch": 2,
+      "lr": 0.00018,
+      "minutes": 300,
+      "sessions": 5,
+      "session_minutes": 60,
+      "corpus_mb": 900,
+      "mix": {
+        "language": 6,
+        "conversation": 28,
+        "persona": 8,
+        "flex": 12,
+        "character": 14,
+        "transcripts": 13,
+        "knowledge": 13,
+        "math": 4,
+        "qa": 1,
+        "selftrain": 1
+      }
+    },
+    {
+      "name": "b6",
+      "init": "b5",
+      "target_tokens": 8000000000,
+      "steps": 3600,
+      "batch": 1,
       "lr": 0.00015,
+      "minutes": 300,
+      "sessions": 5,
+      "session_minutes": 60,
+      "corpus_mb": 1000,
+      "mix": {
+        "language": 5,
+        "conversation": 28,
+        "persona": 8,
+        "flex": 12,
+        "character": 14,
+        "transcripts": 14,
+        "knowledge": 13,
+        "math": 4,
+        "qa": 1,
+        "selftrain": 1
+      }
+    },
+    {
+      "name": "b7",
+      "init": "b6",
+      "target_tokens": 12000000000,
+      "steps": 3600,
+      "batch": 1,
+      "lr": 0.00012,
       "minutes": 300,
       "sessions": 5,
       "session_minutes": 60,
       "corpus_mb": 1200,
       "mix": {
-        "language": 6,
-        "conversation": 33,
-        "persona": 11,
-        "flex": 14,
-        "knowledge": 20,
-        "math": 10,
-        "qa": 4,
-        "selftrain": 2
+        "language": 5,
+        "conversation": 28,
+        "persona": 8,
+        "flex": 12,
+        "character": 14,
+        "transcripts": 15,
+        "knowledge": 13,
+        "math": 3,
+        "qa": 1,
+        "selftrain": 1
       }
     }
   ]
