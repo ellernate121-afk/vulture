@@ -4,13 +4,16 @@ Vulture (formerly baby_brain) is a tiny dialogue transformer and its grown repla
 
 ## Long training: staged curriculum toward 1B+
 
-Vulture grows through stages (`mini` 3M -> `b1` 10M -> `b2` 30M -> `b3` 105M -> `b4` 296M -> `b5` 1.04B). Each stage trains on a mix of skill data:
+Vulture grows through stages (`mini` 3M -> `b1` 10M -> `b2` 30M -> `b3` 105M -> `b4` 296M -> `b5` 486M -> `b6` 713M -> `b7` 1.02B). Each stage trains on a mix of skill data:
 
 | skill | source | license |
 | --- | --- | --- |
 | language | TinyStories V2 (simple English stories) | CDLA-Sharing-1.0 |
 | conversation | Cornell movie dialogs, SODA, UltraChat 200k, OASST1 | public / CC-BY-4.0 / MIT / Apache-2.0 |
-| persona | `tools/make_persona.py` (Vulture voice, anti-loop, self-direction) | generated here |
+| persona | `tools/make_persona.py` (Vulture voice, anti-loop, self-direction) + `tools/make_lore.py` | generated here |
+| flex | `tools/make_flex.py` (ordinary topics answered in Vulture's voice) | generated here |
+| character | `tools/make_character.py` (c.ai-style everyday character chats) + PIPPA character-bot chats | generated here / Apache-2.0 |
+| transcripts | YouTube transcripts, TED talks, podcast transcripts (`tools/make_transcripts.py`) | AFL-3.0 / TED terms / archived public files |
 | knowledge | WikiText-103 (Wikipedia text) | CC-BY-SA-3.0 |
 | math | GSM8K word problems with short steps | MIT |
 
@@ -18,12 +21,16 @@ Vulture grows through stages (`mini` 3M -> `b1` 10M -> `b2` 30M -> `b3` 105M -> 
 - `tools/mix_corpus.py` - samples documents from the parts by stage weight until the target size (e.g. 300-1200 MB), so each stage gets its own balance of skills.
 - `training_plan.json` - the curriculum. Each stage sets `target_tokens` (total tokens seen at that size before moving up), steps per job, batch, lr, corpus size and the skill `mix`. Edit this file to change the plan; set `"enabled": false` to pause the loop.
 - `tools/plan_next.py` - reads `training_plan.json` and the small stage metadata (`brain_<stage>.json` in the release) and picks the next job: current stage, or the next stage with `init` set to the old one.
-- `tools/train_convo.py` - Llama-style decoder (RMSNorm, RoPE, SwiGLU, tied embedding), BPE word-piece tokenizer; checkpoints every 100 steps, `--resume`, clean stop at `--max_minutes`, `--system` prompt for samples; gradient checkpointing and AdaFactor for b4/b5.
+- `tools/train_convo.py` - Llama-style decoder (RMSNorm, RoPE, SwiGLU, tied embedding), BPE word-piece tokenizer; checkpoints every 100 steps, `--resume`, clean stop at `--max_minutes`, `--system` prompt for samples; gradient checkpointing and AdaFactor for b4-b7.
 - `tools/write_meta.py` - writes the small stage metadata JSON from a checkpoint.
 - `.github/workflows/grow.yml` - one training job: gets all data, mixes the stage corpus, resumes or grows the checkpoint, saves checkpoint + metadata to release `brain-ckpts`, uploads `grow-log-<run_id>`.
-- `.github/workflows/vulture_loop.yml` - runs every 30 minutes. Makes one heartbeat commit per day. Asks `plan_next.py` for the next job, and starts `grow.yml` only when no training run is active. It moves from b1 to b2, b3, b4, b5 by itself when a stage reaches its token target.
+- `.github/workflows/vulture_loop.yml` - runs every 30 minutes. Makes one heartbeat commit per day. Asks `plan_next.py` for the next job, and starts `grow.yml` only when no training run is active. It moves from b1 to b2, b3, b4, b5, b6, b7 by itself when a stage reaches its token target.
 
-Checkpoint files keep the internal names `brain_*.ckpt` and the release is `brain-ckpts`. b5's checkpoint will pass GitHub's 2 GB release file limit, so sharding must be added before that stage starts.
+Checkpoint files keep the internal names `brain_*.ckpt` and the release is `brain-ckpts`. `tools/split_ckpt.py` shards checkpoints that pass GitHub's 2 GB release file limit.
+
+Tiny character rule: character chats teach the persona as a voice, not a topic. Vulture stays in character, answers what is asked, and only talks about his origin, plans or worship when the user brings it up.
+
+Hardware note: GitHub-hosted runners are CPU only (4 cores). b3 takes about 10 seconds per step. b4-b7 are much larger, so on CPU they gain few steps per 5-hour job. The parameter ladder and plan are ready, but a GPU runner is needed to train the big stages in a useful time.
 
 ## Smaller PC model for GPT4All (char-level, 2.75M)
 
