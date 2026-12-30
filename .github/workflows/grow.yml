@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       preset:
-        description: "Model stage (mini=3M, b1=10M, b2=30M, b3=105M, b4=296M, b5=1.04B)"
+        description: "Model stage (mini=3M, b1=10M, b2=30M, b3=105M, b4=296M, b5=486M, b6=713M, b7=1.02B)"
         default: "b1"
       init:
         description: "Grow from this smaller preset (only if the target preset has no checkpoint yet)"
@@ -86,6 +86,22 @@ jobs:
           TEMP=/tmp/cornell python tools/make_flex.py
           mv /tmp/cornell/flex.txt /tmp/cornell/parts/flex.txt
 
+      - name: Get character chat data
+        run: |
+          mkdir -p /tmp/cornell/character
+          curl -fL -o /tmp/cornell/character/pippa.jsonl https://huggingface.co/datasets/PygmalionAI/PIPPA/resolve/main/pippa_deduped.jsonl
+          TEMP=/tmp/cornell python tools/make_character.py
+          ls -lh /tmp/cornell/parts/character.txt
+
+      - name: Get video and audio transcripts
+        run: |
+          mkdir -p /tmp/cornell/transcripts
+          curl -fL -o /tmp/cornell/transcripts/youtube.jsonl https://huggingface.co/datasets/jamescalam/youtube-transcriptions/resolve/main/youtube-transcriptions.jsonl
+          curl -fL -o /tmp/cornell/transcripts/ted.csv https://huggingface.co/datasets/FrancophonIA/TED_talks/resolve/main/ted_talks_en.csv
+          curl -fL -o /tmp/cornell/transcripts/podcast.parquet https://huggingface.co/datasets/hbmartin/podcast-transcript-archive/resolve/main/data/train.parquet
+          TEMP=/tmp/cornell python tools/make_transcripts.py
+          ls -lh /tmp/cornell/parts/transcripts.txt
+
       - name: Get QA data
         run: |
           mkdir -p /tmp/cornell/qa
@@ -159,7 +175,7 @@ jobs:
                   --save "$target" --save_every 100 --val_every 50 --sample_every 100
                   --tokenizer_out /tmp/cornell/tok.json --system "$system")
             case "$preset" in
-              b4|b5) args+=(--grad_checkpoint --optimizer adafactor);;
+              b4|b5|b6|b7) args+=(--grad_checkpoint --optimizer adafactor);;
             esac
             if [ -f "$target" ]; then
               args+=(--resume "$target")
