@@ -14,16 +14,16 @@ import json
 
 
 FOCUS = [
-    {"conversation": 55},
-    {"flex": 55},
-    {"language": 55},
-    {"persona": 55},
-    {"knowledge": 30, "math": 26},
+    {"conversation": 45, "character": 15},
+    {"flex": 40, "character": 20},
+    {"transcripts": 35, "language": 25},
+    {"persona": 45, "character": 15},
+    {"knowledge": 28, "transcripts": 20, "math": 12},
 ]
 
 DEFAULT_BASE = {
-    "language": 20, "conversation": 33, "persona": 14, "flex": 15,
-    "knowledge": 11, "math": 7,
+    "language": 16, "conversation": 26, "persona": 10, "flex": 12,
+    "character": 14, "transcripts": 10, "knowledge": 8, "math": 4,
 }
 
 
