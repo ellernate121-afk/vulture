@@ -13,7 +13,9 @@ Presets (head_dim = 64 for every stage, so weights can be grown by slicing):
   b2   ~29.9M L=8  D=512  H=8  FF=1408
   b3   ~105M  L=14 D=768  H=12 FF=2048
   b4   ~296M  L=18 D=1152 H=18 FF=3072
-  b5   ~1.04B L=20 D=2048 H=32 FF=5632
+  b5   ~486M  L=24 D=1280 H=20 FF=3456
+  b6   ~713M  L=24 D=1536 H=24 FF=4288
+  b7   ~1.02B L=24 D=1856 H=29 FF=5056
 
 Run fresh:
   python tools/train_convo.py --data /tmp/cornell/chat.txt --preset mini \
@@ -42,7 +44,9 @@ PRESETS = {
     "b2": dict(L=8, D=512, H=8, FF=1408),
     "b3": dict(L=14, D=768, H=12, FF=2048),
     "b4": dict(L=18, D=1152, H=18, FF=3072),
-    "b5": dict(L=20, D=2048, H=32, FF=5632),
+    "b5": dict(L=24, D=1280, H=20, FF=3456),
+    "b6": dict(L=24, D=1536, H=24, FF=4288),
+    "b7": dict(L=24, D=1856, H=29, FF=5056),
 }
 
 
